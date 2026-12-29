@@ -1,14 +1,39 @@
 {
   "geode": "6.1.0",
-  "gd": { "android": "2.2091" },
-  "version": "v1.0.0",
-  "id": "usuario.corrector-clicks",
-  "name": "Corrector de Clicks",
-  "developer": "usuario",
+  "gd": {
+    "android": "2.2091"
+  },
+  "version": "v1.1.0",
+  "id": "martinvega4334-max.afterflam",
+  "name": "Afterflam",
+  "developer": "martinvega4334-max",
   "description": "Retiene un click adelantado hasta el tick grabado en modo práctica.",
   "settings": {
-    "activado": { "type": "bool", "name": "Corregir clicks", "default": true },
-    "grabar": { "type": "bool", "name": "Grabar (en práctica)", "default": false },
-    "ticks": { "type": "int", "name": "Máximo de ticks a corregir", "default": 2, "min": 1, "max": 100, "control": { "slider": true, "input": true } }
+    "activado": {
+      "type": "bool",
+      "name": "Corregir clicks",
+      "default": true
+    },
+    "grabar": {
+      "type": "bool",
+      "name": "Grabar (en práctica)",
+      "default": false
+    },
+    "ticks": {
+      "type": "int",
+      "name": "Máximo de ticks a corregir",
+      "default": 2,
+      "min": 1,
+      "max": 10000,
+      "control": {
+        "slider": true,
+        "input": true
+      }
+    },
+    "mostrar": {
+      "type": "bool",
+      "name": "Ver clicks corregidos",
+      "default": false
+    }
   }
 }
