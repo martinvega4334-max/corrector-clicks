@@ -97,11 +97,11 @@ class $modify(ClickBase, GJBaseGameLayer) {
 };
 
 class $modify(PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         g_rec.clear();
         g_pending.clear();
         g_next = 0;
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
         g_rec = Mod::get()->getSavedValue<std::vector<int>>(keyFor(this));
         return true;
     }
