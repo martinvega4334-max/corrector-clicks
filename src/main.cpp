@@ -46,6 +46,20 @@ static void showCorrection(PlayLayer* pl, int shift) {
     pl->m_uiLayer->addChild(label, 100);
 }
 
+// Punto azul: donde diste el click. Punto rojo: donde se aplicó
+static void drawMark(PlayLayer* pl, int key, ccColor4F color, float radius) {
+    if (!Mod::get()->getSettingValue<bool>("mostrar")) return;
+    auto player = key % 2 == 1 ? pl->m_player1 : pl->m_player2;
+    if (!player) return;
+    auto draw = static_cast<CCDrawNode*>(pl->m_objectLayer->getChildByID("puntos"_spr));
+    if (!draw) {
+        draw = CCDrawNode::create();
+        draw->setID("puntos"_spr);
+        pl->m_objectLayer->addChild(draw, 10000);
+    }
+    draw->drawDot(player->getPosition(), radius, color);
+}
+
 class $modify(ClickBase, GJBaseGameLayer) {
     void handleButton(bool down, int button, bool isPlayer1) {
         auto pl = PlayLayer::get();
@@ -76,6 +90,7 @@ class $modify(ClickBase, GJBaseGameLayer) {
                     if (target == now) break;
                     int hold = g_rec[i + 1] < 0 ? 1 : std::max(1, g_rec[i + 1] - target);
                     g_pending[key] = {target, 0, false, false, hold, target - now};
+                    drawMark(pl, key, {0.f, 0.4f, 1.f, 1.f}, 6.f);
                     return; // click adelantado: se retiene
                 }
             } else if (!down && it != g_pending.end()) {
@@ -101,6 +116,7 @@ class $modify(ClickBase, GJBaseGameLayer) {
                     GJBaseGameLayer::handleButton(true, key / 2, key % 2);
                     p.sent = true;
                     showCorrection(pl, p.shift);
+                    drawMark(pl, key, {1.f, 0.1f, 0.1f, 1.f}, 4.5f);
                     p.release = now + p.hold;
                 } else if (p.sent && p.released && now >= p.release) {
                     GJBaseGameLayer::handleButton(false, key / 2, key % 2);
@@ -127,6 +143,8 @@ class $modify(PlayLayer) {
     void resetLevel() {
         g_pending.clear();
         PlayLayer::resetLevel();
+        // borra los puntos del intento anterior
+        if (auto marks = m_objectLayer->getChildByID("puntos"_spr)) marks->removeFromParent();
         g_next = 0;
         if (!recording(this)) return;
         // borra lo grabado después del punto de reaparición
