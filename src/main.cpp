@@ -1,6 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
+#include <Geode/ui/GeodeUI.hpp>
 #include <algorithm>
 #include <map>
 #include <string>
@@ -12,7 +14,7 @@ using namespace geode::prelude;
 static std::vector<int> g_rec;
 static size_t g_next = 0; // evita usar dos veces el mismo click grabado
 
-struct Pending { int press; int release; bool released; bool sent; int hold; };
+struct Pending { int press; int release; bool released; bool sent; int hold; int shift; };
 static std::map<int, Pending> g_pending;
 
 static std::string keyFor(PlayLayer* pl) {
@@ -27,6 +29,21 @@ static void save(PlayLayer* pl) {
 
 static bool recording(PlayLayer* pl) {
     return pl->m_isPracticeMode && Mod::get()->getSettingValue<bool>("grabar");
+}
+
+// Muestra en pantalla cuántos ticks se movió el click
+static void showCorrection(PlayLayer* pl, int shift) {
+    if (!Mod::get()->getSettingValue<bool>("mostrar")) return;
+    pl->m_uiLayer->removeChildByID("aviso"_spr);
+    auto text = "Corregido +" + std::to_string(shift) + " ticks";
+    auto label = CCLabelBMFont::create(text.c_str(), "bigFont.fnt");
+    auto size = CCDirector::get()->getWinSize();
+    label->setPosition({size.width / 2, size.height - 40});
+    label->setScale(0.45f);
+    label->setID("aviso"_spr);
+    label->runAction(CCSequence::create(
+        CCDelayTime::create(0.5f), CCFadeOut::create(0.3f), CCRemoveSelf::create(), nullptr));
+    pl->m_uiLayer->addChild(label, 100);
 }
 
 class $modify(ClickBase, GJBaseGameLayer) {
@@ -58,7 +75,7 @@ class $modify(ClickBase, GJBaseGameLayer) {
                     g_next = i + 3;
                     if (target == now) break;
                     int hold = g_rec[i + 1] < 0 ? 1 : std::max(1, g_rec[i + 1] - target);
-                    g_pending[key] = {target, 0, false, false, hold};
+                    g_pending[key] = {target, 0, false, false, hold, target - now};
                     return; // click adelantado: se retiene
                 }
             } else if (!down && it != g_pending.end()) {
@@ -83,6 +100,7 @@ class $modify(ClickBase, GJBaseGameLayer) {
                 if (!p.sent && now >= p.press) {
                     GJBaseGameLayer::handleButton(true, key / 2, key % 2);
                     p.sent = true;
+                    showCorrection(pl, p.shift);
                     p.release = now + p.hold;
                 } else if (p.sent && p.released && now >= p.release) {
                     GJBaseGameLayer::handleButton(false, key / 2, key % 2);
@@ -117,5 +135,23 @@ class $modify(PlayLayer) {
         while (keep + 2 < g_rec.size() && g_rec[keep] < now) keep += 3;
         g_rec.resize(keep);
         save(this);
+    }
+};
+
+// Botón en el menú de pausa para abrir los ajustes
+class $modify(AfterflamPause, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
+        auto menu = this->getChildByID("right-button-menu");
+        if (!menu) return;
+        auto button = CCMenuItemSpriteExtra::create(
+            ButtonSprite::create("AF"), this, menu_selector(AfterflamPause::onAfterflam));
+        button->setID("ajustes"_spr);
+        menu->addChild(button);
+        menu->updateLayout();
+    }
+
+    void onAfterflam(CCObject*) {
+        openSettingsPopup(Mod::get());
     }
 };
