@@ -1,0 +1,14 @@
+{
+  "geode": "6.1.0",
+  "gd": { "android": "2.2091" },
+  "version": "v1.0.0",
+  "id": "usuario.corrector-clicks",
+  "name": "Corrector de Clicks",
+  "developer": "usuario",
+  "description": "Retiene un click adelantado hasta el tick grabado en modo práctica.",
+  "settings": {
+    "activado": { "type": "bool", "name": "Corregir clicks", "default": true },
+    "grabar": { "type": "bool", "name": "Grabar (en práctica)", "default": false },
+    "ticks": { "type": "int", "name": "Máximo de ticks a corregir", "default": 2, "min": 1, "max": 100, "control": { "slider": true, "input": true } }
+  }
+}

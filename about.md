@@ -1,0 +1,1 @@
+# Corrector de Clicks
